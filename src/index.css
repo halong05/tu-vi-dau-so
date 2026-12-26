@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f8f7f2;
+    color: #152238;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #b83227;
+    outline-offset: 2px;
+  }
+}
+
+.chart-outer-frame {
+  border: 2px solid #152238;
+  box-shadow: inset 0 0 0 3px #f8f7f2, inset 0 0 0 4px #152238;
+}
+
+.palace-cell {
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palace-cell,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
