@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import {
+  BookOpen,
   Bookmark,
   Check,
   Download,
   ExternalLink,
+  HelpCircle,
   Plus,
   Share2,
   Trash2,
@@ -14,6 +16,7 @@ import { BirthForm } from './components/BirthForm';
 import { ChartBoard } from './components/ChartBoard';
 import { TimeControlBar } from './components/TimeControlBar';
 import { AnalysisPanel } from './components/AnalysisPanel';
+import { TermExplainDrawer, type InspectTarget } from './components/TermExplainDrawer';
 import {
   buildVietnameseChart,
   type ChartFormInput,
@@ -141,6 +144,7 @@ export default function App() {
 
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [isSavedOpen, setIsSavedOpen] = useState<boolean>(false);
+  const [inspectTarget, setInspectTarget] = useState<InspectTarget | null>(null);
   const [savedCharts, setSavedCharts] = useState<SavedChartItem[]>(() => {
     try {
       const raw = localStorage.getItem(STORAGE_SAVED_KEY);
@@ -187,7 +191,6 @@ export default function App() {
   }, [savedCharts]);
 
   const handleApplyForm = (nextInput: ChartFormInput) => {
-    // Validate by running once before closing
     const nextChart = buildVietnameseChart(nextInput, {
       selectedYear: new Date().getFullYear(),
     });
@@ -196,7 +199,6 @@ export default function App() {
     setSelectedDaXianIndex(undefined);
     setSelectedBranch(nextChart.mingGongBranch);
     setIsFormOpen(false);
-    // Update URL cleanly without reload
     const url = buildShareUrl(nextInput);
     window.history.replaceState(null, '', url);
   };
@@ -207,7 +209,6 @@ export default function App() {
       const dx = chart.daXians[dxIndex];
       if (dx) {
         setSelectedBranch(dx.palaceBranch);
-        // If current selectedYear is outside that decade, move to its start year
         if (selectedYear < dx.startYear || selectedYear > dx.endYear) {
           setSelectedYear(dx.startYear);
         }
@@ -268,7 +269,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-paper text-ink">
       {/* Top Navigation */}
       <header className="sticky top-0 z-30 bg-paper/95 backdrop-blur-sm border-b border-line">
-        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 bg-vermilion text-white font-serif font-bold text-sm flex items-center justify-center rounded-[2px] shrink-0">
               TV
@@ -278,7 +279,7 @@ export default function App() {
                 Tử Vi Thiên Kỷ
               </h1>
               <p className="hidden sm:block text-[11px] text-ink-muted leading-none mt-0.5">
-                Lập lá số &amp; luận giải thuần Tiếng Việt
+                Lập lá số &amp; giải thích từng chi tiết thuần Tiếng Việt
               </p>
             </div>
           </div>
@@ -291,6 +292,16 @@ export default function App() {
             >
               <Plus className="w-4 h-4" />
               <span>Lập lá số mới</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setInspectTarget({ kind: 'guide' })}
+              className="h-9 px-2.5 border border-line bg-surface hover:bg-paper text-xs font-medium text-ink rounded-sm inline-flex items-center gap-1.5"
+              title="Cẩm nang cách đọc & Từ điển tra cứu mọi sao"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-cerulean" />
+              <span className="hidden sm:inline">Cách đọc &amp; Từ điển</span>
             </button>
 
             <button
@@ -312,7 +323,7 @@ export default function App() {
               {copiedLink ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-jade" />
-                  <span className="hidden md:inline text-jade">Đã chép link</span>
+                  <span className="hidden md:inline text-jade">Đã chép</span>
                 </>
               ) : (
                 <>
@@ -337,7 +348,7 @@ export default function App() {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-4">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-4 sm:py-5 space-y-3.5">
         {errorMsg && (
           <div className="p-4 bg-vermilion-soft border border-vermilion/30 text-sm text-vermilion rounded-sm">
             {errorMsg}
@@ -358,6 +369,22 @@ export default function App() {
               onChangeViewMode={setViewMode}
             />
 
+            {/* Subtle interactive discovery hint */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 bg-cerulean-soft/55 border border-cerulean/20 rounded-sm text-xs text-ink">
+              <span className="inline-flex items-center gap-1.5">
+                <HelpCircle className="w-3.5 h-3.5 text-cerulean shrink-0" />
+                Bấm vào <strong>bất kỳ tên sao</strong>, <strong>ô cung</strong> hay{' '}
+                <strong>dòng thông tin nào trong Thiên Bàn</strong> để xem giải thích ý nghĩa ngay.
+              </span>
+              <button
+                type="button"
+                onClick={() => setInspectTarget({ kind: 'guide' })}
+                className="text-cerulean font-semibold hover:underline shrink-0"
+              >
+                Hướng dẫn 4 bước đọc lá số
+              </button>
+            </div>
+
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
               {/* Left: 4x4 Lá Số Grid */}
               <div className="xl:col-span-8 space-y-2.5">
@@ -365,41 +392,70 @@ export default function App() {
                   chart={chart}
                   selectedBranch={activeBranch}
                   onSelectBranch={setSelectedBranch}
+                  onInspect={setInspectTarget}
                   showMinorStars={showMinorStars}
                   showTimeLayer={showTimeLayer}
                   viewMode={viewMode}
                   boardRef={boardRef}
                 />
 
-                {/* Legend bar */}
+                {/* Interactive Legend bar (every symbol explains itself on click) */}
                 <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-surface border border-line rounded-sm text-[11px] text-ink-muted">
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="inline-flex items-center gap-1">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setInspectTarget({ kind: 'sihua', key: 'lu' })}
+                      className="inline-flex items-center gap-1 hover:text-ink"
+                    >
                       <span className="px-1 bg-jade text-white rounded-[2px] text-[9.5px] font-semibold">
                         Lộc
                       </span>
-                      Hóa Lộc
-                    </span>
-                    <span className="inline-flex items-center gap-1">
+                      <span className="underline decoration-dotted">Hóa Lộc</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInspectTarget({ kind: 'sihua', key: 'quan' })}
+                      className="inline-flex items-center gap-1 hover:text-ink"
+                    >
                       <span className="px-1 bg-vermilion text-white rounded-[2px] text-[9.5px] font-semibold">
                         Quyền
                       </span>
-                      Hóa Quyền
-                    </span>
-                    <span className="inline-flex items-center gap-1">
+                      <span className="underline decoration-dotted">Hóa Quyền</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInspectTarget({ kind: 'sihua', key: 'ke' })}
+                      className="inline-flex items-center gap-1 hover:text-ink"
+                    >
                       <span className="px-1 bg-cerulean text-white rounded-[2px] text-[9.5px] font-semibold">
                         Khoa
                       </span>
-                      Hóa Khoa
-                    </span>
-                    <span className="inline-flex items-center gap-1">
+                      <span className="underline decoration-dotted">Hóa Khoa</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInspectTarget({ kind: 'sihua', key: 'ji' })}
+                      className="inline-flex items-center gap-1 hover:text-ink"
+                    >
                       <span className="px-1 bg-ochre text-white rounded-[2px] text-[9.5px] font-semibold">
                         Kỵ
                       </span>
-                      Hóa Kỵ
-                    </span>
-                    <span>↗ Tự hóa</span>
-                    <span>M/V/Đ/L/B/H: Miếu đến Hãm</span>
+                      <span className="underline decoration-dotted">Hóa Kỵ</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInspectTarget({ kind: 'concept', conceptId: 'tu-hoa-xuat' })}
+                      className="hover:text-ink underline decoration-dotted"
+                    >
+                      ↗ Tự hóa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInspectTarget({ kind: 'concept', conceptId: 'do-sang-sao' })}
+                      className="hover:text-ink underline decoration-dotted"
+                    >
+                      M/V/Đ/L/B/H: Độ sáng sao
+                    </button>
                   </div>
                   <button
                     type="button"
@@ -418,6 +474,7 @@ export default function App() {
                   chart={chart}
                   selectedBranch={activeBranch}
                   onSelectBranch={setSelectedBranch}
+                  onInspect={setInspectTarget}
                 />
               </div>
             </div>
@@ -454,6 +511,22 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      {/* Interactive Term / Star / Guide Drawer */}
+      {chart && (
+        <TermExplainDrawer
+          target={inspectTarget}
+          chart={chart}
+          onClose={() => setInspectTarget(null)}
+          onSelectConcept={(conceptId) => {
+            if (conceptId === '__guide__') {
+              setInspectTarget({ kind: 'guide' });
+            } else {
+              setInspectTarget({ kind: 'concept', conceptId });
+            }
+          }}
+        />
+      )}
 
       {/* Birth Form Modal */}
       {isFormOpen && (

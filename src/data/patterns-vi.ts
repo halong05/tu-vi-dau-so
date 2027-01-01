@@ -489,11 +489,72 @@ export const PATTERNS_VI: Record<string, ViPatternMeta> = {
     summary: 'Sau giai đoạn trầm lắng hoặc thử thách, gặp vận tốt bỗng bật lên mạnh mẽ và khởi sắc trở lại.',
     advice: 'Không bỏ cuộc ở những năm khó khăn; kiên trì tích lũy sẽ đón bước ngoặt sáng.',
   },
+  // === Cách cục sinh động trong patterns.ts ===
+  '天马入命': {
+    name: 'Thiên Mã Nhập Mệnh',
+    category: 'Động cách',
+    summary: 'Sao Thiên Mã tọa thủ ngay cung Mệnh. Tính cách năng động, thích dịch chuyển, không chịu ngồi yên một chỗ; càng đi xa hoặc thay đổi môi trường tích cực càng mở ra cơ hội mới.',
+    advice: 'Đừng ngại cơ hội công tác xa, làm việc liên vùng hoặc chủ động đổi mới phương thức làm việc.',
+  },
+  '天马在迁': {
+    name: 'Thiên Mã Cư Thiên Di',
+    category: 'Động cách',
+    summary: 'Thiên Mã đóng tại cung Thiên Di chiếu về Mệnh. Ra ngoài hay gặp cơ hội bất ngờ, có duyên đi xa, giao thương hoặc mở rộng quan hệ ở môi trường mới.',
+    advice: 'Chủ động bước ra khỏi vùng an toàn để gặp đúng thời cơ và quý nhân phương xa.',
+  },
+  '昌曲坐命': {
+    name: 'Xương Khúc Tọa Mệnh',
+    category: 'Phú quý',
+    summary: 'Văn Xương và Văn Khúc cùng tọa tại cung Mệnh. Thông minh, nhạy bén ngôn ngữ, giàu khiếu thẩm mỹ, học hành và thi cử thuận lợi.',
+    advice: 'Biến năng khiếu viết lách, truyền đạt hoặc sáng tạo nghệ thuật thành thế mạnh nghề nghiệp lâu dài.',
+  },
+  '昌曲同会': {
+    name: 'Xương Khúc Đồng Hội',
+    category: 'Phú quý',
+    summary: 'Văn Xương và Văn Khúc hội chiếu trong Tam Phương Tứ Chính. Tăng mạnh năng lực học thuật, tư duy mạch lạc và khả năng thuyết phục.',
+    advice: 'Ưu tiên các lĩnh vực cần chuyên môn sâu, trình bày, nghiên cứu hoặc thiết kế.',
+  },
+  '化科入命': {
+    name: 'Hóa Khoa Nhập Mệnh',
+    category: 'Phú quý',
+    summary: 'Hóa Khoa tọa thẳng cung Mệnh. Tính cách điềm đạm, trọng danh dự, học nhanh hiểu sâu và hay gặp quý nhân hỗ trợ khi gặp khó khăn.',
+    advice: 'Xây dựng uy tín cá nhân và thương hiệu chuyên môn làm tài sản bền vững nhất.',
+  },
+  '化科入身': {
+    name: 'Hóa Khoa Nhập Thân',
+    category: 'Phú quý',
+    summary: 'Hóa Khoa tọa tại cung An Thân. Càng về trung và hậu vận càng được nể trọng nhờ uy tín, học thức và phong thái đĩnh đạc.',
+    advice: 'Duy trì thói quen học hỏi suốt đời và giữ chữ tín trong mọi cam kết.',
+  },
+  '火贪格': {
+    name: 'Hỏa Tham Cách',
+    category: 'Thượng cách',
+    summary: 'Tham Lang gặp Hỏa Tinh đồng cung hoặc hội chiếu. Tượng cơ hội bùng nổ mạnh mẽ, dễ tạo bước ngoặt lớn về tài chính hoặc sự nghiệp khi nắm đúng thời cơ.',
+    advice: 'Nhanh nhạy chớp thời cơ nhưng luôn đặt ngưỡng bảo toàn thành quả sau mỗi bước tiến lớn.',
+  },
+  '铃贪格': {
+    name: 'Linh Tham Cách',
+    category: 'Thượng cách',
+    summary: 'Tham Lang gặp Linh Tinh hội hợp. Tài lộc và cơ hội thường đến theo chiều sâu, âm thầm tích tụ rồi bứt phá bất ngờ.',
+    advice: 'Kiên nhẫn theo đuổi chiến lược dài hơi và giữ sự tỉnh táo khi mở rộng quy mô.',
+  },
 };
+
+import { translateStar } from './vi-dict';
 
 export function translatePatternName(zhName: string): ViPatternMeta {
   if (PATTERNS_VI[zhName]) {
     return PATTERNS_VI[zhName];
+  }
+  const huaLuMatch = zhName.match(/^(.+)化禄入命$/);
+  if (huaLuMatch) {
+    const starVi = translateStar(huaLuMatch[1]);
+    return {
+      name: `${starVi} Hóa Lộc Nhập Mệnh`,
+      category: 'Phú quý',
+      summary: `Sao ${starVi} mang Hóa Lộc tọa thẳng cung Mệnh. Tăng sinh khí, sự lạc quan, nhân duyên tốt và khả năng tự tạo ra cơ hội tài lộc bằng năng lực bản thân.`,
+      advice: `Phát huy đúng thế mạnh của ${starVi} và giữ kỷ luật tích lũy để tài lộc đến đều và bền.`,
+    };
   }
   return {
     name: 'Cách Cục Đặc Biệt',
